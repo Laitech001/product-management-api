@@ -24,13 +24,17 @@ export const getProductById = async (productId: number) => {
 export const createProduct = async ( 
   productData: CreateProductBody
 ) => {
-  const { name, price, description } = productData;
+  const { name, price, description, stock } = productData;
 
   if (Number.isNaN(price)) {
     throw new Error("Price must be a number");
   }
 
-  if (!name || !price || !description) {
+  if (Number.isNaN(stock)) {
+    throw new Error('Stock must be a number');
+  }
+
+  if (!name || !price || !description || stock === undefined) {
     throw new Error("All fields are required");
   }
 
@@ -40,7 +44,7 @@ export const createProduct = async (
 }
 
 export const updateProduct = async (productData: UpdateProductBody, productId: number) => {
-  const { name, price, description } = productData;
+  const { name, price, description, stock } = productData;
 
   if (Number.isNaN(productId)) {
     throw new Error('Product ID must be valid')
@@ -50,10 +54,15 @@ export const updateProduct = async (productData: UpdateProductBody, productId: n
     throw new Error("Price must be a number");
   }
 
+  if (stock !== undefined && Number.isNaN(stock)) {
+    throw new Error("Stock must be a number");
+  }
+
   if (
     name === undefined &&
     price === undefined &&
-    description === undefined
+    description === undefined &&
+    stock === undefined
   ) {
     throw new Error("At least one field must be provided");
   }

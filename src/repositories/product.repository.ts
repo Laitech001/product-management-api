@@ -2,15 +2,15 @@ import { pool } from "../config/db.js";
 import type { Product, CreateProductBody, UpdateProductBody } from "../types/product.js";
 
 export const createProduct = async (productData: CreateProductBody) => {
-  const { name, price, description} = productData
+  const { name, price, description, stock} = productData
 
   const result = await pool.query<Product>(
     `
-    INSERT INTO products (name, price, description)
-    VALUES ($1, $2, $3)
+    INSERT INTO products (name, price, description, stock)
+    VALUES ($1, $2, $3, $4)
     RETURNING *
     `,
-    [name, price, description]
+    [name, price, description, stock]
   );
 
   return result.rows[0]!;
@@ -37,7 +37,7 @@ export const getProductById = async (productId: number) => {
 }
 
 export const updateProduct = async (productData: UpdateProductBody, productId: number) => {
-  const { name, price, description } = productData
+  const { name, price, description, stock } = productData
 
   const updates: string[] = [];
   const values: (string | number)[] = [];
@@ -50,6 +50,11 @@ export const updateProduct = async (productData: UpdateProductBody, productId: n
   if (price !== undefined) {
     updates.push(`price = $${values.length + 1}`);
     values.push(price);
+  }
+
+  if (stock !== undefined) {
+    updates.push(`stock = $${values.length + 1}`);
+    values.push(stock);
   }
 
   if (description !== undefined) {
